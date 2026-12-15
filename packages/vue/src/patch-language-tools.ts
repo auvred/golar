@@ -1,25 +1,38 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { createRequire } from 'node:module'
+import path from 'node:path'
+import Module, { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 
-const originalReadFileSync = fs.readFileSync
+// Compile the patched source ourselves and seed `require.cache` with it, so
+// that every later `require()` of this file gets the patched module.
+// We can't rely on the CommonJS loader reading the file through
+// `fs.readFileSync` (Bun's loader, for example, reads it natively).
 function patchFile(filePath: string, patch: (src: string) => string) {
-	let patched = false
-	// @ts-expect-error - TypeScript doesn't understand that the overloads do match up.
-	fs.readFileSync = (...args) => {
-		const src = originalReadFileSync(...args).toString()
-		fs.readFileSync = originalReadFileSync
-		patched = true
-		return patch(src)
-	}
-	require(filePath)
-	fs.readFileSync = originalReadFileSync
+	const filename = require.resolve(filePath)
 	assert.ok(
-		patched,
+		require.cache[filename] == null,
 		`Golar bug: File ${filePath} wasn't patched; most probably it has been already loaded`,
 	)
+	const src = patch(fs.readFileSync(filename, 'utf8'))
+
+	const mod = new Module(filename) as Module & {
+		_compile(content: string, filename: string): void
+	}
+	mod.filename = filename
+	mod.paths = (
+		Module as unknown as { _nodeModulePaths(dir: string): string[] }
+	)._nodeModulePaths(path.dirname(filename))
+	// cache it before compiling, like Node does, so circular requires resolve
+	require.cache[filename] = mod
+	try {
+		mod._compile(src, filename)
+	} catch (e) {
+		delete require.cache[filename]
+		throw e
+	}
+	mod.loaded = true
 }
 
 patchFile('@vue/language-core/lib/codegen/template/context.js', (src) => {
