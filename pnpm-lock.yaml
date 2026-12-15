@@ -138,6 +138,15 @@ importers:
         specifier: ^3.5.44
         version: 3.5.44(typescript@6.0.3)
 
+  e2e/vue-bun/fixture:
+    dependencies:
+      '@golar/vue':
+        specifier: workspace:*
+        version: link:../../../packages/vue
+      vue:
+        specifier: ^3.5.44
+        version: 3.5.44(typescript@6.0.3)
+
   e2e/vue-emit/fixture:
     dependencies:
       '@golar/vue':

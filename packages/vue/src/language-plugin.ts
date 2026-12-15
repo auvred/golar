@@ -7,13 +7,19 @@ import * as ts from './typescript-lite.js'
 import compilerDom from '@vue/compiler-dom'
 import { createParsedCommandLineByJson } from '@vue/language-core'
 import { VueVirtualCode } from '@vue/language-core/lib/virtualCode/index.js'
-import PluginVueTsx from '@vue/language-core/lib/plugins/vue-tsx.js'
-import PluginFileVue from '@vue/language-core/lib/plugins/file-vue.js'
-import PluginVueScriptJs from '@vue/language-core/lib/plugins/vue-script-js.js'
-import PluginVueTemplateHtml from '@vue/language-core/lib/plugins/vue-template-html.js'
-import PluginVueStyleCSS from '@vue/language-core/lib/plugins/vue-style-css.js'
-import PluginFileMd from '@vue/language-core/lib/plugins/file-md.js'
 import type { VolarLanguagePlugin } from '@golar/volar'
+import { createRequire } from 'node:module'
+
+// These are CommonJS modules with `__esModule` set, whose default import differs
+// between runtimes (Node returns `module.exports`, Bun returns
+// `module.exports.default`), so load them with `require` instead.
+const require = createRequire(import.meta.url)
+const PluginVueTsx: typeof import('@vue/language-core/lib/plugins/vue-tsx.js') = require('@vue/language-core/lib/plugins/vue-tsx.js')
+const PluginFileVue: typeof import('@vue/language-core/lib/plugins/file-vue.js') = require('@vue/language-core/lib/plugins/file-vue.js')
+const PluginVueScriptJs: typeof import('@vue/language-core/lib/plugins/vue-script-js.js') = require('@vue/language-core/lib/plugins/vue-script-js.js')
+const PluginVueTemplateHtml: typeof import('@vue/language-core/lib/plugins/vue-template-html.js') = require('@vue/language-core/lib/plugins/vue-template-html.js')
+const PluginVueStyleCSS: typeof import('@vue/language-core/lib/plugins/vue-style-css.js') = require('@vue/language-core/lib/plugins/vue-style-css.js')
+const PluginFileMd: typeof import('@vue/language-core/lib/plugins/file-md.js') = require('@vue/language-core/lib/plugins/file-md.js')
 
 const SUPPRESSED_DIAGNOSTIC_CODES = [2339, 2551, 2353, 2561, 6133] as const
 
