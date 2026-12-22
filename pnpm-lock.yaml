@@ -346,14 +346,14 @@ importers:
   packages/volar:
     dependencies:
       '@volar/language-core':
-        specifier: ^2.4.28
+        specifier: ~2.4.28
         version: 2.4.28
       golar:
         specifier: workspace:*
         version: link:../golar
     devDependencies:
       '@volar/typescript':
-        specifier: ^2.4.28
+        specifier: ~2.4.28
         version: 2.4.28
       typescript:
         specifier: ^6.0.3
